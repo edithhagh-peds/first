@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk to Your Favorite Character! 🌟</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- ========== CHARACTER SELECTION SCREEN ========== -->
+    <div id="selection-screen" class="screen active">
+        <div class="selection-container">
+            <div class="welcome-header">
+                <div class="star-row">⭐ 🌟 ⭐</div>
+                <h1 class="main-title">Who do you want to talk to?</h1>
+                <p class="subtitle">Pick your favorite friend — they're here just for you! 💕</p>
+            </div>
+
+            <div class="characters-grid" id="characters-grid">
+                {% for char_id, char in characters.items() %}
+                <button
+                    class="character-card"
+                    data-character="{{ char_id }}"
+                    style="--char-color: {{ char.color }}; --char-light: {{ char.light_color }}; --char-accent: {{ char.accent_color }};"
+                    onclick="selectCharacter('{{ char_id }}')"
+                    aria-label="Talk to {{ char.display_name }}"
+                >
+                    <div class="emoji-wrapper">
+                        <span class="char-emoji">{{ char.emoji }}</span>
+                        <div class="emoji-ring"></div>
+                    </div>
+                    <div class="char-name">{{ char.display_name }}</div>
+                    <div class="char-desc">{{ char.description }}</div>
+                    <div class="talk-btn">Talk to {{ char.display_name }}! →</div>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Decorative floating elements -->
+        <div class="floaters" aria-hidden="true">
+            <span class="floater" style="--d:0s;--x:8%;--y:12%">⭐</span>
+            <span class="floater" style="--d:1.2s;--x:88%;--y:18%">🌟</span>
+            <span class="floater" style="--d:2.4s;--x:4%;--y:78%">💫</span>
+            <span class="floater" style="--d:0.6s;--x:92%;--y:70%">✨</span>
+            <span class="floater" style="--d:1.8s;--x:50%;--y:6%">❤️</span>
+            <span class="floater" style="--d:3s;--x:20%;--y:90%">🌈</span>
+        </div>
+    </div>
+
+    <!-- ========== CHAT SCREEN ========== -->
+    <div id="chat-screen" class="screen">
+
+        <!-- Header -->
+        <header class="chat-header" id="chat-header">
+            <button class="back-btn" onclick="goBack()" aria-label="Go back to character selection">
+                ← Back
+            </button>
+            <div class="header-character">
+                <span class="header-emoji" id="header-emoji" aria-hidden="true"></span>
+                <span class="header-name" id="header-name"></span>
+            </div>
+            <button
+                class="voice-btn"
+                id="voice-btn"
+                onclick="toggleVoice()"
+                title="Turn voice reading on or off"
+                aria-label="Toggle voice reading"
+            >🔇</button>
+        </header>
+
+        <!-- Messages -->
+        <main class="messages-area" id="messages-area" role="log" aria-live="polite">
+            <!-- Messages appear here -->
+        </main>
+
+        <!-- Quick-reply chips -->
+        <div class="quick-replies" id="quick-replies" role="group" aria-label="Quick replies">
+            <button class="chip" onclick="sendQuick('I feel a little scared')">😰 I feel a little scared</button>
+            <button class="chip" onclick="sendQuick('Will it hurt?')">🤔 Will it hurt?</button>
+            <button class="chip" onclick="sendQuick('I want my mom or dad')">🧸 I want my mom or dad</button>
+            <button class="chip" onclick="sendQuick('Tell me something fun!')">🎉 Tell me something fun!</button>
+            <button class="chip" onclick="sendQuick('I am being so brave!')">💪 I am being so brave!</button>
+            <button class="chip" onclick="sendQuick('Can we play a game?')">🎮 Can we play a game?</button>
+        </div>
+
+        <!-- Input row -->
+        <div class="input-row">
+            <div class="input-box">
+                <input
+                    type="text"
+                    id="msg-input"
+                    placeholder="Type something here..."
+                    maxlength="200"
+                    autocomplete="off"
+                    onkeydown="onKey(event)"
+                    aria-label="Type your message"
+                >
+                <button
+                    class="mic-btn"
+                    id="mic-btn"
+                    onclick="toggleMic()"
+                    title="Tap to speak!"
+                    aria-label="Tap to speak"
+                >🎤</button>
+            </div>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()" aria-label="Send message">
+                Send! 🚀
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const CHARACTERS = {{ characters | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
